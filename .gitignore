@@ -45,3 +45,5 @@ CNMA Master Database- O_TX.csv
 code/convert_es_se_40_to_41_descriptives.log
 code/convert_es_se_40_to_41.log
 /output/_archive
+/specs
+/code/_archive
