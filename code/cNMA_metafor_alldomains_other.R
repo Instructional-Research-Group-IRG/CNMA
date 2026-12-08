@@ -206,7 +206,6 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
   ## Create intervention and comparison bundles  
 
     ### Create intervention_component_bundle
-    #-> Note: This versison excludes the "Other" component ("O_TX") for mirrored contrasts
     make_indicator_labels_plus <- function(df, cols, new_col = "intervention_component_bundle") {
       df %>%
         rowwise() %>%
@@ -351,6 +350,7 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
   tabyl(CNMA_Data$comparison_component_bundle)
   CNMA_Data %>% count(intervention_component_bundle, intervention_component_bundle_oth, comparison_component_bundle) %>% print(n = Inf) 
   CNMA_Data %>% count(O_TX, O, intervention_component_bundle, intervention_component_bundle_oth, comparison_component_bundle) %>% print(n = Inf) 
+  CNMA_Data %>% filter(simple_number %in% c(27, 64, 66, 69)) %>% count(study_id, contrast_id, simple_number, O_TX, O, intervention_component_bundle, intervention_component_bundle_oth, comparison_component_bundle) %>% print(n = Inf) #<- Checking changes to component codes made late Novemeber 2026.
   
   CNMA_Data <- CNMA_Data %>% mutate(intervention_component_bundle_clean = str_replace_all(intervention_component_bundle, "_TX", ""))
   CNMA_Data <- CNMA_Data %>% mutate(intervention_component_bundle_oth_clean = str_replace_all(intervention_component_bundle_oth, "_TX", ""))
@@ -360,6 +360,7 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
   tabyl(CNMA_Data$comparison_component_bundle_clean)
   CNMA_Data %>% count(intervention_component_bundle_clean, intervention_component_bundle_oth_clean, comparison_component_bundle_clean) %>% print(n = Inf)
   CNMA_Data %>% count(O_TX, O, intervention_component_bundle_clean, intervention_component_bundle_oth_clean, comparison_component_bundle_clean) %>% print(n = Inf)
+  CNMA_Data %>% filter(simple_number %in% c(27, 64, 66, 69)) %>% count(study_id, contrast_id, simple_number, O_TX, O, intervention_component_bundle_clean, intervention_component_bundle_oth_clean, comparison_component_bundle_clean) %>% print(n = Inf) #<- Checking changes to component codes made late Novemeber 2026.
   
   CNMA_Data <- CNMA_Data %>% mutate(intervention_component_bundle_clean = str_replace_all(intervention_component_bundle_clean, " \\+ ", "."))
   CNMA_Data <- CNMA_Data %>% mutate(intervention_component_bundle_oth_clean = str_replace_all(intervention_component_bundle_oth_clean, " \\+ ", "."))
@@ -369,6 +370,8 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
   tabyl(CNMA_Data$comparison_component_bundle_clean)
   CNMA_Data %>% count(intervention_component_bundle_clean, intervention_component_bundle_oth_clean, comparison_component_bundle_clean) %>% print(n = Inf)
   CNMA_Data %>% count(O_TX, O, intervention_component_bundle_clean, intervention_component_bundle_oth_clean, comparison_component_bundle_clean) %>% print(n = Inf)  
+  CNMA_Data %>% filter(simple_number %in% c(27, 64, 66, 69)) %>% count(study_id, contrast_id, simple_number, O_TX, O, intervention_component_bundle_clean, intervention_component_bundle_oth_clean, comparison_component_bundle_clean) %>% print(n = Inf) #<- Checking changes to component codes made late Novemeber 2026.
+  
   
   CNMA_Data <- CNMA_Data %>% mutate(mirrored_contrast = if_else(intervention_component_bundle_clean == comparison_component_bundle_clean, "YES", "NO"))
   tabyl(CNMA_Data$mirrored_contrast)
@@ -426,14 +429,14 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
       summary(res_mod_cnma) 
       
       #### CNMA without "Other" component included for mirrored contrasts
-      res_mod_cnma_nooth <- rma.mv(effect_size, V_list_cnma,
-                                 # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
-                                 # mods = ~ NL + R + ME + VT + WTS + FF + BR + MR + WXA + MSS + BFS - 1, # Original shortlist of components for inlcudion in CNMA for reference.
-                                 mods = ~ NL + R + ME + VT + WTS + FF + WXA + MSS + BFS - 1, # BAU is excluded to serve as the reference level for the comparisons.
-                                 random = ~ 1 | study_id/contrast_id/es_id,
-                                 rho=0.60,
-                                 data=CNMA_Data)
-      summary(res_mod_cnma_nooth)
+      # res_mod_cnma_nooth <- rma.mv(effect_size, V_list_cnma,
+      #                            # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
+      #                            # mods = ~ NL + R + ME + VT + WTS + FF + BR + MR + WXA + MSS + BFS - 1, # Original shortlist of components for inlcudion in CNMA for reference.
+      #                            mods = ~ NL + R + ME + VT + WTS + FF + WXA + MSS + BFS - 1, # BAU is excluded to serve as the reference level for the comparisons.
+      #                            random = ~ 1 | study_id/contrast_id/es_id,
+      #                            rho=0.60,
+      #                            data=CNMA_Data)
+      # summary(res_mod_cnma_nooth)
     
     ### Estimate all pairwise differences between treatments
     contr <- data.frame(t(combn(names(coef(res_mod_cnma)), 2)))
@@ -470,9 +473,9 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
     cor(res_mod_cnma_model_matrix)
     corrplot::corrplot(cor(res_mod_cnma_model_matrix))
     
-    res_mod_cnma_nooth_model_matrix <- model.matrix(res_mod_cnma_nooth)
-    cor(res_mod_cnma_nooth_model_matrix)
-    corrplot::corrplot(cor(res_mod_cnma_nooth_model_matrix))
+    # res_mod_cnma_nooth_model_matrix <- model.matrix(res_mod_cnma_nooth)
+    # cor(res_mod_cnma_nooth_model_matrix)
+    # corrplot::corrplot(cor(res_mod_cnma_nooth_model_matrix))
     
     ### Create CNMA Visualizations
     
@@ -699,13 +702,6 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
   ## Run interaction cNMA with the unique intervention components and selected interaction terms as moderators  
     
     ### Generate interaction terms
-    tabyl(CNMA_Data$intervention_component_bundle_clean)
-    tabyl(CNMA_Data$comparison_component_bundle_clean)
-    
-    CNMA_Data %>% count(intervention_component_bundle_clean, FF_TX, MSS_TX) %>% print(n=Inf)
-    CNMA_Data %>% count(comparison_component_bundle_clean, FF_COMP, MSS_COMP) %>% print(n=Inf)
-    
-    CNMA_Data %>% count(intervention_component_bundle_clean, FF_TX, MSS_TX, comparison_component_bundle_clean, FF_COMP, MSS_COMP) %>% print(n=Inf)
     
       #### Function for creating interaction columns
       create_interaction_binary <- function(data, col1, col2, negative = FALSE) {
@@ -754,9 +750,9 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
           negative= TRUE
         )
         
-        CNMA_Data <- CNMA_Data %>% mutate(FF_x_MSS = FF_TX_X_MSS_TX + FF_COMP_X_MSS_COMP)
-        CNMA_Data %>% count(FF_TX_X_MSS_TX, FF_COMP_X_MSS_COMP, FF_x_MSS)
-        CNMA_Data %>% count(FF_x_MSS, intervention_component_bundle_clean, FF_TX_X_MSS_TX, comparison_component_bundle_clean, FF_COMP_X_MSS_COMP) %>% print(n=Inf)
+        CNMA_Data <- CNMA_Data %>% mutate(FF_x_MSS = FF_TX_x_MSS_TX + FF_COMP_x_MSS_COMP)
+        CNMA_Data %>% count(FF_TX_x_MSS_TX, FF_COMP_x_MSS_COMP, FF_x_MSS)
+        CNMA_Data %>% count(FF_x_MSS, intervention_component_bundle_oth_clean, FF_TX_x_MSS_TX, comparison_component_bundle_clean, FF_COMP_x_MSS_COMP) %>% print(n=Inf)
         
         #-> VT*MSS 
         CNMA_Data <- create_interaction_binary (
@@ -770,9 +766,9 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
           negative= TRUE
         )
         
-        CNMA_Data <- CNMA_Data %>% mutate(VT_x_MSS = VT_TX_X_MSS_TX + VT_COMP_X_MSS_COMP)
-        CNMA_Data %>% count(VT_TX_X_MSS_TX, VT_COMP_X_MSS_COMP, VT_x_MSS)
-        CNMA_Data %>% count(VT_x_MSS, intervention_component_bundle_clean, VT_TX_X_MSS_TX, comparison_component_bundle_clean, VT_COMP_X_MSS_COMP) %>% print(n=Inf)
+        CNMA_Data <- CNMA_Data %>% mutate(VT_x_MSS = VT_TX_x_MSS_TX + VT_COMP_x_MSS_COMP)
+        CNMA_Data %>% count(VT_TX_x_MSS_TX, VT_COMP_x_MSS_COMP, VT_x_MSS)
+        CNMA_Data %>% count(VT_x_MSS, intervention_component_bundle_oth_clean, VT_TX_x_MSS_TX, comparison_component_bundle_clean, VT_COMP_x_MSS_COMP) %>% print(n=Inf)
         
         #-> R*MSS 
         CNMA_Data <- create_interaction_binary (
@@ -786,9 +782,9 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
           negative= TRUE
         )
         
-        CNMA_Data <- CNMA_Data %>% mutate(R_x_MSS = R_TX_X_MSS_TX + R_COMP_X_MSS_COMP)
-        CNMA_Data %>% count(R_TX_X_MSS_TX, R_COMP_X_MSS_COMP, R_x_MSS)
-        CNMA_Data %>% count(R_x_MSS, intervention_component_bundle_clean, R_TX_X_MSS_TX, comparison_component_bundle_clean, R_COMP_X_MSS_COMP) %>% print(n=Inf)
+        CNMA_Data <- CNMA_Data %>% mutate(R_x_MSS = R_TX_x_MSS_TX + R_COMP_x_MSS_COMP)
+        CNMA_Data %>% count(R_TX_x_MSS_TX, R_COMP_x_MSS_COMP, R_x_MSS)
+        CNMA_Data %>% count(R_x_MSS, intervention_component_bundle_oth_clean, R_TX_x_MSS_TX, comparison_component_bundle_clean, R_COMP_x_MSS_COMP) %>% print(n=Inf)
         
         #-> BFS*MSS 
         CNMA_Data <- create_interaction_binary (
@@ -802,9 +798,9 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
           negative= TRUE
         )     
         
-        CNMA_Data <- CNMA_Data %>% mutate(BFS_x_MSS = BFS_TX_X_MSS_TX + BFS_COMP_X_MSS_COMP)
-        CNMA_Data %>% count(BFS_TX_X_MSS_TX, BFS_COMP_X_MSS_COMP, BFS_x_MSS)
-        CNMA_Data %>% count(BFS_x_MSS, intervention_component_bundle_clean, BFS_TX_X_MSS_TX, comparison_component_bundle_clean, BFS_COMP_X_MSS_COMP) %>% print(n=Inf)
+        CNMA_Data <- CNMA_Data %>% mutate(BFS_x_MSS = BFS_TX_x_MSS_TX + BFS_COMP_x_MSS_COMP)
+        CNMA_Data %>% count(BFS_TX_x_MSS_TX, BFS_COMP_x_MSS_COMP, BFS_x_MSS)
+        CNMA_Data %>% count(BFS_x_MSS, intervention_component_bundle_oth_clean, BFS_TX_x_MSS_TX, comparison_component_bundle_clean, BFS_COMP_x_MSS_COMP) %>% print(n=Inf)
         
         #-> FF*BFS 
         CNMA_Data <- create_interaction_binary (
@@ -818,9 +814,9 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
           negative= TRUE
         )     
         
-        CNMA_Data <- CNMA_Data %>% mutate(FF_x_BFS = FF_TX_X_BFS_TX + FF_COMP_X_BFS_COMP)
-        CNMA_Data %>% count(FF_TX_X_BFS_TX, FF_COMP_X_BFS_COMP, FF_x_BFS)
-        CNMA_Data %>% count(FF_x_BFS, intervention_component_bundle_clean, FF_TX_X_BFS_TX, comparison_component_bundle_clean, FF_COMP_X_BFS_COMP) %>% print(n=Inf)
+        CNMA_Data <- CNMA_Data %>% mutate(FF_x_BFS = FF_TX_x_BFS_TX + FF_COMP_x_BFS_COMP)
+        CNMA_Data %>% count(FF_TX_x_BFS_TX, FF_COMP_x_BFS_COMP, FF_x_BFS)
+        CNMA_Data %>% count(FF_x_BFS, intervention_component_bundle_oth_clean, FF_TX_x_BFS_TX, comparison_component_bundle_clean, FF_COMP_x_BFS_COMP) %>% print(n=Inf)
         
         
         #-> WTS*ME
@@ -835,9 +831,9 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
           negative= TRUE
         )
         
-        CNMA_Data <- CNMA_Data %>% mutate(WTS_x_ME = WTS_TX_X_ME_TX + WTS_COMP_X_ME_COMP)
-        CNMA_Data %>% count(WTS_TX_X_ME_TX, WTS_COMP_X_ME_COMP, WTS_x_ME)
-        CNMA_Data %>% count(WTS_x_ME, intervention_component_bundle_clean, WTS_TX_X_ME_TX, comparison_component_bundle_clean, WTS_COMP_X_ME_COMP) %>% print(n=Inf)
+        CNMA_Data <- CNMA_Data %>% mutate(WTS_x_ME = WTS_TX_x_ME_TX + WTS_COMP_x_ME_COMP)
+        CNMA_Data %>% count(WTS_TX_x_ME_TX, WTS_COMP_x_ME_COMP, WTS_x_ME)
+        CNMA_Data %>% count(WTS_x_ME, intervention_component_bundle_oth_clean, WTS_TX_x_ME_TX, comparison_component_bundle_clean, WTS_COMP_x_ME_COMP) %>% print(n=Inf)
         
         #-> NL*ME
         CNMA_Data <- create_interaction_binary (
@@ -851,9 +847,9 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
           negative= TRUE
         )       
         
-        CNMA_Data <- CNMA_Data %>% mutate(NL_x_ME = NL_TX_X_ME_TX + NL_COMP_X_ME_COMP)
-        CNMA_Data %>% count(NL_TX_X_ME_TX, NL_COMP_X_ME_COMP, NL_x_ME)
-        CNMA_Data %>% count(NL_x_ME, intervention_component_bundle_clean, NL_TX_X_ME_TX, comparison_component_bundle_clean, NL_COMP_X_ME_COMP) %>% print(n=Inf)
+        CNMA_Data <- CNMA_Data %>% mutate(NL_x_ME = NL_TX_x_ME_TX + NL_COMP_x_ME_COMP)
+        CNMA_Data %>% count(NL_TX_x_ME_TX, NL_COMP_x_ME_COMP, NL_x_ME)
+        CNMA_Data %>% count(NL_x_ME, intervention_component_bundle_oth_clean, NL_TX_x_ME_TX, comparison_component_bundle_clean, NL_COMP_x_ME_COMP) %>% print(n=Inf)
         
         #-> MSS*ME
         CNMA_Data <- create_interaction_binary (
@@ -867,9 +863,9 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
           negative= TRUE
         )
         
-        CNMA_Data <- CNMA_Data %>% mutate(MSS_x_ME = MSS_TX_X_ME_TX + MSS_COMP_X_ME_COMP)
-        CNMA_Data %>% count(MSS_TX_X_ME_TX, MSS_COMP_X_ME_COMP, MSS_x_ME)
-        CNMA_Data %>% count(MSS_x_ME, intervention_component_bundle_clean, MSS_TX_X_ME_TX, comparison_component_bundle_clean, MSS_COMP_X_ME_COMP) %>% print(n=Inf)
+        CNMA_Data <- CNMA_Data %>% mutate(MSS_x_ME = MSS_TX_x_ME_TX + MSS_COMP_x_ME_COMP)
+        CNMA_Data %>% count(MSS_TX_x_ME_TX, MSS_COMP_x_ME_COMP, MSS_x_ME)
+        CNMA_Data %>% count(MSS_x_ME, intervention_component_bundle_oth_clean, MSS_TX_x_ME_TX, comparison_component_bundle_clean, MSS_COMP_x_ME_COMP) %>% print(n=Inf)
     
     ### Fit interaction CNMA models
         
@@ -885,6 +881,11 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
                                data=CNMA_Data)
         summary(res_mod_cnma_int_FF_x_MSS) 
         
+        ##-> Review component correlations
+        res_mod_cnma_model_matrix <- model.matrix(res_mod_cnma_int_FF_x_MSS)
+        cor(res_mod_cnma_model_matrix)
+        corrplot::corrplot(cor(res_mod_cnma_model_matrix))
+        
         #-> 2. VT_x_MSS
         res_mod_cnma_int_VT_x_MSS <- rma.mv(effect_size, V_list_cnma, 
                                             # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
@@ -894,6 +895,11 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
                                             rho=0.60, 
                                             data=CNMA_Data)
         summary(res_mod_cnma_int_VT_x_MSS) 
+        
+        ##-> Review component correlations
+        res_mod_cnma_model_matrix <- model.matrix(res_mod_cnma_int_VT_x_MSS)
+        cor(res_mod_cnma_model_matrix)
+        corrplot::corrplot(cor(res_mod_cnma_model_matrix))
         
         #-> 3. R_x_MSS
         res_mod_cnma_int_R_x_MSS <- rma.mv(effect_size, V_list_cnma, 
@@ -905,6 +911,11 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
                                             data=CNMA_Data)
         summary(res_mod_cnma_int_R_x_MSS) 
         
+        ##-> Review component correlations
+        res_mod_cnma_model_matrix <- model.matrix(res_mod_cnma_int_R_x_MSS)
+        cor(res_mod_cnma_model_matrix)
+        corrplot::corrplot(cor(res_mod_cnma_model_matrix))
+        
         #-> 4. BFS_x_MSS
         res_mod_cnma_int_BFS_x_MSS <- rma.mv(effect_size, V_list_cnma, 
                                             # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
@@ -914,6 +925,11 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
                                             rho=0.60, 
                                             data=CNMA_Data)
         summary(res_mod_cnma_int_BFS_x_MSS) 
+        
+        ##-> Review component correlations
+        res_mod_cnma_model_matrix <- model.matrix(res_mod_cnma_int_BFS_x_MSS)
+        cor(res_mod_cnma_model_matrix)
+        corrplot::corrplot(cor(res_mod_cnma_model_matrix))
         
         #-> 5. FF_x_BFS
         res_mod_cnma_int_FF_x_BFS <- rma.mv(effect_size, V_list_cnma, 
@@ -925,6 +941,11 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
                                             data=CNMA_Data)
         summary(res_mod_cnma_int_FF_x_BFS) 
         
+        ##-> Review component correlations
+        res_mod_cnma_model_matrix <- model.matrix(res_mod_cnma_int_FF_x_BFS)
+        cor(res_mod_cnma_model_matrix)
+        corrplot::corrplot(cor(res_mod_cnma_model_matrix))
+        
         #-> 6. WTS_x_ME
         res_mod_cnma_int_WTS_x_ME <- rma.mv(effect_size, V_list_cnma, 
                                             # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
@@ -934,6 +955,11 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
                                             rho=0.60, 
                                             data=CNMA_Data)
         summary(res_mod_cnma_int_WTS_x_ME) 
+        
+        ##-> Review component correlations
+        res_mod_cnma_model_matrix <- model.matrix(res_mod_cnma_int_WTS_x_ME)
+        cor(res_mod_cnma_model_matrix)
+        corrplot::corrplot(cor(res_mod_cnma_model_matrix))
         
         #-> 7. NL_x_ME
         res_mod_cnma_int_NL_x_ME <- rma.mv(effect_size, V_list_cnma, 
@@ -945,6 +971,11 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
                                             data=CNMA_Data)
         summary(res_mod_cnma_int_NL_x_ME) 
         
+        ##-> Review component correlations
+        res_mod_cnma_model_matrix <- model.matrix(res_mod_cnma_int_NL_x_ME)
+        cor(res_mod_cnma_model_matrix)
+        corrplot::corrplot(cor(res_mod_cnma_model_matrix))
+        
         #-> 8. MSS_x_ME
         res_mod_cnma_int_MSS_x_ME <- rma.mv(effect_size, V_list_cnma, 
                                             # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
@@ -955,78 +986,72 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
                                             data=CNMA_Data)
         summary(res_mod_cnma_int_MSS_x_ME) 
         
-      ### CNMA without "Other" component included for mirrored contrasts
+        ##-> Review component correlations
+        res_mod_cnma_model_matrix <- model.matrix(res_mod_cnma_int_MSS_x_ME)
+        cor(res_mod_cnma_model_matrix)
+        corrplot::corrplot(cor(res_mod_cnma_model_matrix))
         
-        #-> FF_x_MSS
-        res_mod_cnma_int_FF_x_MSS_nooth <- rma.mv(effect_size, V_list_cnma,
-                                      # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
-                                      # mods = ~ NL + R + ME + VT + WTS + FF + BR + MR + WXA + MSS + BFS - 1, # Original shortlist of components for inlcudion in CNMA for reference.
-                                      mods = ~ NL + R + ME + VT + WTS + FF + WXA + MSS + BFS + FF_x_MSS - 1, # BAU is excluded to serve as the reference level for the comparisons.
-                                      random = ~ 1 | study_id/contrast_id/es_id,
-                                      rho=0.60,
-                                      data=CNMA_Data)
-        summary(res_mod_cnma_int_FF_x_MSS_nooth)
      
   #################################### NO MIRRORED CONTRASTS ####################################
-  
-  ## Sample counts
-    CNMA_Data_nomirrors %>% count()
-    CNMA_Data_nomirrors_c <- CNMA_Data_nomirrors %>% distinct(contrast_id, .keep_all = TRUE)
-    CNMA_Data_nomirrors_c %>% count()
-    tabyl(CNMA_Data_nomirrors$mirrored_contrast)
-    tabyl(CNMA_Data_nomirrors$O)
-  
-  ## Add contrast matrix to dataset
-    #Note: Contrast-coded columns for each component were created above.
-  
-  ## Calculate the variance-covariance matrix for multi-treatment studies
-    V_list_cnma_nomirrors <- vcalc(variance, cluster= study_id, obs= es_id, rho=0.6, grp1=intervention_component_bundle, grp2=comparison_component_bundle, w1=intervention_n, w2=comparison_n, data=CNMA_Data_nomirrors)
-    V_list_cnma_nomirrors    
-    V_list_cnma_nomirrors <- data.frame(V_list_cnma_nomirrors)
-    write_csv(V_list_cnma_nomirrors, file = "output/V_list_cnma_nomirrors.csv")
-
-  ## Run additive cNMA with the unique intervention components as moderators  
-
-    ### Fit additive CNMA model
-    res_mod_nomirrors_cnma <- rma.mv(effect_size, V_list_cnma_nomirrors, 
-                                # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
-                                # mods = ~ NL + R + ME + VT + WTS + FF + BR + MR + WXA + MSS + BFS - 1, # Original shortlist of components for inlcudion in CNMA for reference.
-                                mods = ~ NL + R + ME + VT + WTS + FF + WXA + MSS + BFS - 1, # BAU is excluded to serve as the reference level for the comparisons.
-                                random = ~ 1 | study_id/contrast_id/es_id,
-                                rho=0.60, 
-                                data=CNMA_Data_nomirrors)
-    summary(res_mod_nomirrors_cnma) 
-    
-    ### Estimate all pairwise differences between treatments
-    contr <- data.frame(t(combn(names(coef(res_mod_nomirrors_cnma)), 2)))
-    contr <- contrmat(contr, "X1", "X2")
-    rownames(contr) <- paste(contr$X1, "-", contr$X2)
-    contr <- as.matrix(contr[-c(1:2)])
-    sav <- predict(res_mod_nomirrors_cnma, newmods=contr)
-    sav[["slab"]] <- rownames(contr)
-    sav
-        
-    ### Create league table (create diagonal matrix from output sav)
-    lt_info_df <- as.data.frame(sav, optional = TRUE)
-    lt_info_df <- cbind(Comparison = rownames(lt_info_df), lt_info_df)
-    lt_info_df2 <- lt_info_df %>% separate_wider_delim(Comparison, delim = ' - ', names = c('comp1', 'comp2'))
-    round_digits <- function(x) {
-      round(x, digits = 2)
-    }
-    convert_to_character <- function(x) {
-      as.character(x)
-    }
-    lt_info_df2[c("pred","ci.lb","ci.ub")] <- lapply(lt_info_df2[c("pred","ci.lb","ci.ub")], round_digits)
-    lt_info_df2[c("pred","ci.lb","ci.ub")] <- lapply(lt_info_df2[c("pred","ci.lb","ci.ub")], as.character)
-    lt_info_df2$ci.lb <- paste("(", lt_info_df2$ci.lb, " ,", sep= "")
-    lt_info_df2$ci.ub <- paste(lt_info_df2$ci.ub, ")", sep= "")
-    lt_info_df2 <- lt_info_df2 %>% unite(pred_cis, pred, ci.lb, ci.ub, sep= " ", remove = FALSE )
-    print(lt_info_df2)
-    lt_info_df3 <- lt_info_df2 %>% pivot_wider(id_cols= "comp1", names_from= "comp2", values_from = "pred_cis") #This creates the league table formatted as "left vs top".
-    lt_info_df3 <- rename(lt_info_df3, Intervention = comp1)
-    print(lt_info_df3)
-    write_csv(lt_info_df3, file = "output/cnma_league_table_nomirrors.csv")
-    
+  # 
+  # ## Sample counts
+  #   CNMA_Data_nomirrors %>% count()
+  #   CNMA_Data_nomirrors_c <- CNMA_Data_nomirrors %>% distinct(contrast_id, .keep_all = TRUE)
+  #   CNMA_Data_nomirrors_c %>% count()
+  #   tabyl(CNMA_Data_nomirrors$mirrored_contrast)
+  #   tabyl(CNMA_Data_nomirrors$O)
+  # 
+  # ## Add contrast matrix to dataset
+  #   #Note: Contrast-coded columns for each component were created above.
+  # 
+  # ## Calculate the variance-covariance matrix for multi-treatment studies
+  #   V_list_cnma_nomirrors <- vcalc(variance, cluster= study_id, obs= es_id, rho=0.6, grp1=intervention_component_bundle, grp2=comparison_component_bundle, w1=intervention_n, w2=comparison_n, data=CNMA_Data_nomirrors)
+  #   V_list_cnma_nomirrors    
+  #   V_list_cnma_nomirrors <- data.frame(V_list_cnma_nomirrors)
+  #   write_csv(V_list_cnma_nomirrors, file = "output/V_list_cnma_nomirrors.csv")
+  # 
+  # ## Run additive cNMA with the unique intervention components as moderators  
+  # 
+  #   ### Fit additive CNMA model
+  #   res_mod_nomirrors_cnma <- rma.mv(effect_size, V_list_cnma_nomirrors, 
+  #                               # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
+  #                               # mods = ~ NL + R + ME + VT + WTS + FF + BR + MR + WXA + MSS + BFS - 1, # Original shortlist of components for inlcudion in CNMA for reference.
+  #                               mods = ~ NL + R + ME + VT + WTS + FF + WXA + MSS + BFS - 1, # BAU is excluded to serve as the reference level for the comparisons.
+  #                               random = ~ 1 | study_id/contrast_id/es_id,
+  #                               rho=0.60, 
+  #                               data=CNMA_Data_nomirrors)
+  #   summary(res_mod_nomirrors_cnma) 
+  #   
+  #   ### Estimate all pairwise differences between treatments
+  #   contr <- data.frame(t(combn(names(coef(res_mod_nomirrors_cnma)), 2)))
+  #   contr <- contrmat(contr, "X1", "X2")
+  #   rownames(contr) <- paste(contr$X1, "-", contr$X2)
+  #   contr <- as.matrix(contr[-c(1:2)])
+  #   sav <- predict(res_mod_nomirrors_cnma, newmods=contr)
+  #   sav[["slab"]] <- rownames(contr)
+  #   sav
+  #       
+  #   ### Create league table (create diagonal matrix from output sav)
+  #   lt_info_df <- as.data.frame(sav, optional = TRUE)
+  #   lt_info_df <- cbind(Comparison = rownames(lt_info_df), lt_info_df)
+  #   lt_info_df2 <- lt_info_df %>% separate_wider_delim(Comparison, delim = ' - ', names = c('comp1', 'comp2'))
+  #   round_digits <- function(x) {
+  #     round(x, digits = 2)
+  #   }
+  #   convert_to_character <- function(x) {
+  #     as.character(x)
+  #   }
+  #   lt_info_df2[c("pred","ci.lb","ci.ub")] <- lapply(lt_info_df2[c("pred","ci.lb","ci.ub")], round_digits)
+  #   lt_info_df2[c("pred","ci.lb","ci.ub")] <- lapply(lt_info_df2[c("pred","ci.lb","ci.ub")], as.character)
+  #   lt_info_df2$ci.lb <- paste("(", lt_info_df2$ci.lb, " ,", sep= "")
+  #   lt_info_df2$ci.ub <- paste(lt_info_df2$ci.ub, ")", sep= "")
+  #   lt_info_df2 <- lt_info_df2 %>% unite(pred_cis, pred, ci.lb, ci.ub, sep= " ", remove = FALSE )
+  #   print(lt_info_df2)
+  #   lt_info_df3 <- lt_info_df2 %>% pivot_wider(id_cols= "comp1", names_from= "comp2", values_from = "pred_cis") #This creates the league table formatted as "left vs top".
+  #   lt_info_df3 <- rename(lt_info_df3, Intervention = comp1)
+  #   print(lt_info_df3)
+  #   write_csv(lt_info_df3, file = "output/cnma_league_table_nomirrors.csv")
+  #   
     
 #================================================================= NMA =================================================================#    
     
@@ -1036,14 +1061,14 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
   #################################### MIRRORED CONTRASTS ####################################
     
   ## Create NMA analysis dataset
-    #-> Note: Need to remove the contrast-coded component columns becasue some of the interventions are comprised of single components. 
-    #         If the contrast-coded component columns are not removed, the contrmat function below will create an duplicate column for any component that is itelf its own "component bundle" 
+    #-> Note: Need to remove the contrast-coded component columns because some of the interventions are comprised of single components. 
+    #         If the contrast-coded component columns are not removed, the contrmat function below will create a duplicate column for any component that is itelf its own "component bundle" 
     #         that will not be equal to the contrast-coded component column of the same name. We don't want to mix these columns up in the NMA moderators below.
     NMA_Data_temp <- CNMA_Data %>% dplyr::select(-(NL:O))   
     
   ## Add contrast matrix to dataset
     NMA_Data <- contrmat(NMA_Data_temp, grp1="intervention_component_bundle_oth_clean", grp2="comparison_component_bundle_clean")
-    NMA_Data_nooth <- contrmat(NMA_Data_temp, grp1="intervention_component_bundle_clean", grp2="comparison_component_bundle_clean")
+    #NMA_Data_nooth <- contrmat(NMA_Data_temp, grp1="intervention_component_bundle_clean", grp2="comparison_component_bundle_clean")
     
   ## Calculate the variance-covariance matrix for multi-treatment studies
     V_list_nma <- vcalc(variance, cluster= study_id, obs= es_id, rho=0.6, grp1=intervention_component_bundle_oth, grp2=comparison_component_bundle, w1=intervention_n, w2=comparison_n, data=NMA_Data)
@@ -1051,9 +1076,9 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
     V_list_nma <- data.frame(V_list_nma)
     #write_csv(V_list_nma, 'V_list_nma')
     
-    V_list_nma_nooth <- vcalc(variance, cluster= study_id, obs= es_id, rho=0.6, grp1=intervention_component_bundle, grp2=comparison_component_bundle, w1=intervention_n, w2=comparison_n, data=NMA_Data)
-    V_list_nma_nooth    
-    V_list_nma_nooth <- data.frame(V_list_nma_nooth)
+    # V_list_nma_nooth <- vcalc(variance, cluster= study_id, obs= es_id, rho=0.6, grp1=intervention_component_bundle, grp2=comparison_component_bundle, w1=intervention_n, w2=comparison_n, data=NMA_Data)
+    # V_list_nma_nooth    
+    # V_list_nma_nooth <- data.frame(V_list_nma_nooth)
     #write_csv(V_list_nma_nooth, 'V_list_nma_nooth')
     
   ##Run standard NMA with the unique interventions bundles as moderators
@@ -1064,11 +1089,11 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
       tabyl(NMA_Data$intervention_component_bundle_oth_clean)
       tabyl(NMA_Data$comparison_component_bundle_clean)
       res_mod_nma <- rma.mv(effect_size, V_list_nma, 
-                              mods = ~ FF  + FF.BFS +  FF.MSS + FF.MSS.BFS +  ME.FF.MSS.BFS + ME.VT.WXA + ME.VT.WXA.O + MSS + NL.R + NL.R.FF.BFS + NL.R.ME.VT.WTS.FF.MSS + NL.R.ME.VT.WTS.MSS +
+                              mods = ~ FF  + FF.BFS +  FF.MSS + FF.MSS.BFS +  ME.FF.MSS.BFS + ME.VT.WXA + ME.VT.WXA.O + MSS + MSS.O + NL.R + NL.R.FF.BFS + NL.R.ME.VT.WTS.FF.MSS + NL.R.ME.VT.WTS.MSS +
                                         NL.R.VT.FF.WXA.MSS + NL.R.VT.O + NL.R.VT + NL.R.VT.WTS.FF.MSS + NL.R.VT.WTS.FF.MSS.BFS + NL.R.VT.WTS.FF.MSS.BFS.O + NL.R.VT.WTS.FF.MSS.O + NL.R.VT.WTS.MSS +
                                         R + R.BFS + R.BFS.O + R.FF.BFS + R.FF.BFS.O + R.FF.MSS + R.FF.MSS.BFS + R.ME.VT.MSS + R.MSS + R.VT + R.VT.BFS + R.VT.BFS.O + R.VT.FF.BFS +
                                         R.VT.FF.MSS.BFS + R.VT.FF.MSS.BFS.O + R.VT.FF.WXA.MSS.BFS + R.VT.MSS + R.VT.MSS.BFS + R.VT.MSS.BFS.O + R.VT.WTS.FF.MSS + R.VT.WTS.FF.WXA.MSS.BFS +
-                                        R.VT.WTS.MSS + R.VT.WXA.MSS + R.WTS.FF.BFS + R.WTS.FF.MSS.BFS + VT + VT.MSS + WTS.FF
+                                        R.VT.WTS.MSS + R.VT.WXA.MSS + R.WTS.FF.BFS + R.WTS.FF.MSS.BFS + VT + VT.MSS + VT.MSS.O + WTS.FF
                                      - 1, # BAU is excluded to serve as the reference level for the comparisons.
                               #random = ~ 1 | study_id/es_id,
                               random = ~ 1 | study_id/contrast_id/es_id,
@@ -1210,92 +1235,92 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
     
   #################################### NO MIRRORED CONTRASTS ####################################
       
-  ## Create NMA analysis dataset- no mirrors
-      #-> Note: Need to remove the contrast-coded component columns becasue some of the interventions are comprised of single components. 
-      #         If the contrast-coded component columns are not removed, the contrmat function below will create an duplicate column for any component that is itelf its own "component bundle" 
-      #         that will not be equal to the contrast-coded component column of the same name. We don't want to mix these columns up in the NMA moderators below.
-      
-    NMA_Data_nomirrors <- CNMA_Data_nomirrors %>% dplyr::select(-(NL:O))  
-    
-  ## Add contrast matrix to dataset
-    NMA_Data_nomirrors <- contrmat(NMA_Data_nomirrors, grp1="intervention_component_bundle_clean", grp2="comparison_component_bundle_clean")
-    #write_csv(NMA_Data_nomirrors, file = "NMA_Data_nomirrors.csv")
-    
-  ## Calculate the variance-covariance matrix for multi-treatment studies
-    V_list_nma_nomirrors <- vcalc(variance, cluster= study_id, obs= es_id, rho=0.6, grp1=intervention_component_bundle_clean, grp2=comparison_component_bundle_clean, w1=intervention_n, w2=comparison_n, data=NMA_Data_nomirrors)
-    V_list_nma_nomirrors    
-    V_list_nma_nomirrors <- data.frame(V_list_nma_nomirrors)
-    #write_csv(V_list_icW_nomirrors, 'V_list_icW_nomirrors.csv')
-    
-  ##Run standard NMA with the unique interventions bundles as moderators
-    
-    ### Fit NMA model assuming consistency (tau^2_omega=0)
-    tabyl(NMA_Data_nomirrors$intervention_component_bundle_clean)
-    tabyl(NMA_Data_nomirrors$comparison_component_bundle_clean)
-    res_mod_nomirrors_nma <- rma.mv(effect_size, V_list_nma_nomirrors, 
-                               mods = ~ FF + FF.BFS + FF.MSS + FF.MSS.BFS + ME.FF.MSS.BFS + ME.VT.WXA + MSS + NL.R + NL.R.FF.BFS + NL.R.ME.VT.WTS.FF.MSS + NL.R.ME.VT.WTS.MSS + NL.R.VT.FF.WXA.MSS + NL.R.VT.WTS.FF.MSS + NL.R.VT.WTS.FF.MSS.BFS +
-                               NL.R.VT.WTS.MSS + R + R.BFS + R.FF.BFS + R.FF.MSS + R.FF.MSS.BFS + R.ME.VT.MSS + R.MSS + R.VT + R.VT.BFS + R.VT.FF.BFS + R.VT.FF.MSS.BFS + R.VT.FF.WXA.MSS.BFS + R.VT.MSS + R.VT.MSS.BFS + R.VT.WTS.FF.MSS +
-                               R.VT.WTS.FF.WXA.MSS.BFS + R.VT.WTS.MSS + R.VT.WXA.MSS + R.WTS.FF.BFS + R.WTS.FF.MSS.BFS + VT + VT.MSS + WTS.FF 
-                               - 1, # BAU is excluded to serve as the reference level for the comparisons.
-                               #random = ~ 1 | study_id/es_id,
-                               random = ~ 1 | study_id/contrast_id/es_id,
-                               rho=0.60, 
-                               data=NMA_Data_nomirrors)
-    summary(res_mod_nomirrors_nma) 
-    
-    ### Estimate all pairwise differences between treatments
-    contr <- data.frame(t(combn(names(coef(res_mod_nomirrors_nma)), 2)))
-    contr <- contrmat(contr, "X1", "X2")
-    rownames(contr) <- paste(contr$X1, "-", contr$X2)
-    contr <- as.matrix(contr[-c(1:2)])
-    sav <- predict(res_mod_nomirrors_nma, newmods=contr)
-    sav[["slab"]] <- rownames(contr)
-    sav
-    
-    ### Create league table (create diagonal matrix from output sav)
-    lt_info_df <- as.data.frame(sav, optional = TRUE)
-    lt_info_df <- cbind(Comparison = rownames(lt_info_df), lt_info_df)
-    lt_info_df2 <- lt_info_df %>% separate_wider_delim(Comparison, delim = ' - ', names = c('comp1', 'comp2'))
-    round_digits <- function(x) {
-      round(x, digits = 2)
-    }
-    convert_to_character <- function(x) {
-      as.character(x)
-    }
-    lt_info_df2[c("pred","ci.lb","ci.ub")] <- lapply(lt_info_df2[c("pred","ci.lb","ci.ub")], round_digits)
-    lt_info_df2[c("pred","ci.lb","ci.ub")] <- lapply(lt_info_df2[c("pred","ci.lb","ci.ub")], as.character)
-    lt_info_df2$ci.lb <- paste("(", lt_info_df2$ci.lb, " ,", sep= "")
-    lt_info_df2$ci.ub <- paste(lt_info_df2$ci.ub, ")", sep= "")
-    lt_info_df2 <- lt_info_df2 %>% unite(pred_cis, pred, ci.lb, ci.ub, sep= " ", remove = FALSE )
-    print(lt_info_df2)
-    lt_info_df3 <- lt_info_df2 %>% pivot_wider(id_cols= "comp1", names_from= "comp2", values_from = "pred_cis") #This creates the league table formatted as "left vs top".
-    lt_info_df3 <- rename(lt_info_df3, Intervention = comp1)
-    print(lt_info_df3)
-    write_csv(lt_info_df3, file = "output/nma_league_table_nomirrors.csv")
-    
-    ### Compute p-values
-    contr <- data.frame(t(combn(c(names(coef(res_mod_nomirrors_nma)),"BAU"), 2))) # add "BAU" to contrast matrix / Likely to remove this from output/forest plot
-    contr <- contrmat(contr, "X1", "X2", last="BAU", append=FALSE)
-    b <- c(coef(res_mod_nomirrors_nma),0) # add 0 for 'BAU' (the "reference treatment" excluded from the mods argument of the rma.mv function executing the NMA above)
-    vb <- bldiag(vcov(res_mod_nomirrors_nma),0) # add 0 row/column for 'BAU' (the "reference treatment" excluded from the mods argument of the rma.mv function executing the NMA above)
-    pvals <- apply(contr, 1, function(x) pnorm((x%*%b) / sqrt(t(x)%*%vb%*%x)))
-    pvals
-    
-    ### Create table of p-values
-    tab <- vec2mat(pvals, corr=FALSE)
-    tab[lower.tri(tab)] <- t((1 - tab)[lower.tri(tab)])
-    rownames(tab) <- colnames(tab) <- colnames(contr)
-    round(tab, 2) # Like Table 2 in the following: https://bmcmedresmethodol.biomedcentral.com/articles/10.1186/s12874-015-0060-8/tables/2
-    
-    ### Compute the P-scores
-    pscores <- cbind(round(sort(apply(tab, 1, mean, na.rm=TRUE), decreasing=TRUE), 3))
-    pscores
-    
-    ### Add P-scores to model output object
-    res_mod_nomirrors_nma_df <- tidy(res_mod_nomirrors_nma, conf.int = TRUE)
-    pscores_df <- cbind(term = rownames(pscores), as.data.frame(pscores))
-    res_mod_nomirrors_nma_pscore <- res_mod_nomirrors_nma_df %>% left_join(pscores_df, by = c("term"))
-    res_mod_nomirrors_nma_pscore <- res_mod_nomirrors_nma_pscore %>% rename(intervention = term, se = std.error, zval = statistic, pval = p.value, ci.lb = conf.low, ci.ub = conf.high,  Pscore = V1)
-    print(res_mod_nomirrors_nma_pscore, n=Inf)
-    res_mod_nomirrors_nma_pscore <- res_mod_nomirrors_nma_pscore %>% arrange(desc(Pscore))
-    print(res_mod_nomirrors_nma_pscore, n=Inf)    
+  # ## Create NMA analysis dataset- no mirrors
+  #     #-> Note: Need to remove the contrast-coded component columns becasue some of the interventions are comprised of single components. 
+  #     #         If the contrast-coded component columns are not removed, the contrmat function below will create an duplicate column for any component that is itelf its own "component bundle" 
+  #     #         that will not be equal to the contrast-coded component column of the same name. We don't want to mix these columns up in the NMA moderators below.
+  #     
+  #   NMA_Data_nomirrors <- CNMA_Data_nomirrors %>% dplyr::select(-(NL:O))  
+  #   
+  # ## Add contrast matrix to dataset
+  #   NMA_Data_nomirrors <- contrmat(NMA_Data_nomirrors, grp1="intervention_component_bundle_clean", grp2="comparison_component_bundle_clean")
+  #   #write_csv(NMA_Data_nomirrors, file = "NMA_Data_nomirrors.csv")
+  #   
+  # ## Calculate the variance-covariance matrix for multi-treatment studies
+  #   V_list_nma_nomirrors <- vcalc(variance, cluster= study_id, obs= es_id, rho=0.6, grp1=intervention_component_bundle_clean, grp2=comparison_component_bundle_clean, w1=intervention_n, w2=comparison_n, data=NMA_Data_nomirrors)
+  #   V_list_nma_nomirrors    
+  #   V_list_nma_nomirrors <- data.frame(V_list_nma_nomirrors)
+  #   #write_csv(V_list_icW_nomirrors, 'V_list_icW_nomirrors.csv')
+  #   
+  # ##Run standard NMA with the unique interventions bundles as moderators
+  #   
+  #   ### Fit NMA model assuming consistency (tau^2_omega=0)
+  #   tabyl(NMA_Data_nomirrors$intervention_component_bundle_clean)
+  #   tabyl(NMA_Data_nomirrors$comparison_component_bundle_clean)
+  #   res_mod_nomirrors_nma <- rma.mv(effect_size, V_list_nma_nomirrors, 
+  #                              mods = ~ FF + FF.BFS + FF.MSS + FF.MSS.BFS + ME.FF.MSS.BFS + ME.VT.WXA + MSS + NL.R + NL.R.FF.BFS + NL.R.ME.VT.WTS.FF.MSS + NL.R.ME.VT.WTS.MSS + NL.R.VT.FF.WXA.MSS + NL.R.VT.WTS.FF.MSS + NL.R.VT.WTS.FF.MSS.BFS +
+  #                              NL.R.VT.WTS.MSS + R + R.BFS + R.FF.BFS + R.FF.MSS + R.FF.MSS.BFS + R.ME.VT.MSS + R.MSS + R.VT + R.VT.BFS + R.VT.FF.BFS + R.VT.FF.MSS.BFS + R.VT.FF.WXA.MSS.BFS + R.VT.MSS + R.VT.MSS.BFS + R.VT.WTS.FF.MSS +
+  #                              R.VT.WTS.FF.WXA.MSS.BFS + R.VT.WTS.MSS + R.VT.WXA.MSS + R.WTS.FF.BFS + R.WTS.FF.MSS.BFS + VT + VT.MSS + WTS.FF 
+  #                              - 1, # BAU is excluded to serve as the reference level for the comparisons.
+  #                              #random = ~ 1 | study_id/es_id,
+  #                              random = ~ 1 | study_id/contrast_id/es_id,
+  #                              rho=0.60, 
+  #                              data=NMA_Data_nomirrors)
+  #   summary(res_mod_nomirrors_nma) 
+  #   
+  #   ### Estimate all pairwise differences between treatments
+  #   contr <- data.frame(t(combn(names(coef(res_mod_nomirrors_nma)), 2)))
+  #   contr <- contrmat(contr, "X1", "X2")
+  #   rownames(contr) <- paste(contr$X1, "-", contr$X2)
+  #   contr <- as.matrix(contr[-c(1:2)])
+  #   sav <- predict(res_mod_nomirrors_nma, newmods=contr)
+  #   sav[["slab"]] <- rownames(contr)
+  #   sav
+  #   
+  #   ### Create league table (create diagonal matrix from output sav)
+  #   lt_info_df <- as.data.frame(sav, optional = TRUE)
+  #   lt_info_df <- cbind(Comparison = rownames(lt_info_df), lt_info_df)
+  #   lt_info_df2 <- lt_info_df %>% separate_wider_delim(Comparison, delim = ' - ', names = c('comp1', 'comp2'))
+  #   round_digits <- function(x) {
+  #     round(x, digits = 2)
+  #   }
+  #   convert_to_character <- function(x) {
+  #     as.character(x)
+  #   }
+  #   lt_info_df2[c("pred","ci.lb","ci.ub")] <- lapply(lt_info_df2[c("pred","ci.lb","ci.ub")], round_digits)
+  #   lt_info_df2[c("pred","ci.lb","ci.ub")] <- lapply(lt_info_df2[c("pred","ci.lb","ci.ub")], as.character)
+  #   lt_info_df2$ci.lb <- paste("(", lt_info_df2$ci.lb, " ,", sep= "")
+  #   lt_info_df2$ci.ub <- paste(lt_info_df2$ci.ub, ")", sep= "")
+  #   lt_info_df2 <- lt_info_df2 %>% unite(pred_cis, pred, ci.lb, ci.ub, sep= " ", remove = FALSE )
+  #   print(lt_info_df2)
+  #   lt_info_df3 <- lt_info_df2 %>% pivot_wider(id_cols= "comp1", names_from= "comp2", values_from = "pred_cis") #This creates the league table formatted as "left vs top".
+  #   lt_info_df3 <- rename(lt_info_df3, Intervention = comp1)
+  #   print(lt_info_df3)
+  #   write_csv(lt_info_df3, file = "output/nma_league_table_nomirrors.csv")
+  #   
+  #   ### Compute p-values
+  #   contr <- data.frame(t(combn(c(names(coef(res_mod_nomirrors_nma)),"BAU"), 2))) # add "BAU" to contrast matrix / Likely to remove this from output/forest plot
+  #   contr <- contrmat(contr, "X1", "X2", last="BAU", append=FALSE)
+  #   b <- c(coef(res_mod_nomirrors_nma),0) # add 0 for 'BAU' (the "reference treatment" excluded from the mods argument of the rma.mv function executing the NMA above)
+  #   vb <- bldiag(vcov(res_mod_nomirrors_nma),0) # add 0 row/column for 'BAU' (the "reference treatment" excluded from the mods argument of the rma.mv function executing the NMA above)
+  #   pvals <- apply(contr, 1, function(x) pnorm((x%*%b) / sqrt(t(x)%*%vb%*%x)))
+  #   pvals
+  #   
+  #   ### Create table of p-values
+  #   tab <- vec2mat(pvals, corr=FALSE)
+  #   tab[lower.tri(tab)] <- t((1 - tab)[lower.tri(tab)])
+  #   rownames(tab) <- colnames(tab) <- colnames(contr)
+  #   round(tab, 2) # Like Table 2 in the following: https://bmcmedresmethodol.biomedcentral.com/articles/10.1186/s12874-015-0060-8/tables/2
+  #   
+  #   ### Compute the P-scores
+  #   pscores <- cbind(round(sort(apply(tab, 1, mean, na.rm=TRUE), decreasing=TRUE), 3))
+  #   pscores
+  #   
+  #   ### Add P-scores to model output object
+  #   res_mod_nomirrors_nma_df <- tidy(res_mod_nomirrors_nma, conf.int = TRUE)
+  #   pscores_df <- cbind(term = rownames(pscores), as.data.frame(pscores))
+  #   res_mod_nomirrors_nma_pscore <- res_mod_nomirrors_nma_df %>% left_join(pscores_df, by = c("term"))
+  #   res_mod_nomirrors_nma_pscore <- res_mod_nomirrors_nma_pscore %>% rename(intervention = term, se = std.error, zval = statistic, pval = p.value, ci.lb = conf.low, ci.ub = conf.high,  Pscore = V1)
+  #   print(res_mod_nomirrors_nma_pscore, n=Inf)
+  #   res_mod_nomirrors_nma_pscore <- res_mod_nomirrors_nma_pscore %>% arrange(desc(Pscore))
+  #   print(res_mod_nomirrors_nma_pscore, n=Inf)    
