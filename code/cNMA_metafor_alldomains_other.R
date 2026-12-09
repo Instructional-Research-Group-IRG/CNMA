@@ -372,7 +372,6 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
   CNMA_Data %>% count(O_TX, O, intervention_component_bundle_clean, intervention_component_bundle_oth_clean, comparison_component_bundle_clean) %>% print(n = Inf)  
   CNMA_Data %>% filter(simple_number %in% c(27, 64, 66, 69)) %>% count(study_id, contrast_id, simple_number, O_TX, O, intervention_component_bundle_clean, intervention_component_bundle_oth_clean, comparison_component_bundle_clean) %>% print(n = Inf) #<- Checking changes to component codes made late Novemeber 2026.
   
-  
   CNMA_Data <- CNMA_Data %>% mutate(mirrored_contrast = if_else(intervention_component_bundle_clean == comparison_component_bundle_clean, "YES", "NO"))
   tabyl(CNMA_Data$mirrored_contrast)
   CNMA_Data %>% count(mirrored_contrast, intervention_component_bundle_clean, intervention_component_bundle_oth_clean, comparison_component_bundle_clean) %>% print(n = Inf)
@@ -470,9 +469,10 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
     
     ### Review component correlations
     res_mod_cnma_model_matrix <- model.matrix(res_mod_cnma)
-    cor(res_mod_cnma_model_matrix)
+    cor_res_mod_cnma_model_matrix <- cor(res_mod_cnma_model_matrix)
+    round(cor_res_mod_cnma_model_matrix, 3)
     corrplot::corrplot(cor(res_mod_cnma_model_matrix))
-    
+
     # res_mod_cnma_nooth_model_matrix <- model.matrix(res_mod_cnma_nooth)
     # cor(res_mod_cnma_nooth_model_matrix)
     # corrplot::corrplot(cor(res_mod_cnma_nooth_model_matrix))
@@ -881,11 +881,6 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
                                data=CNMA_Data)
         summary(res_mod_cnma_int_FF_x_MSS) 
         
-        ##-> Review component correlations
-        res_mod_cnma_model_matrix <- model.matrix(res_mod_cnma_int_FF_x_MSS)
-        cor(res_mod_cnma_model_matrix)
-        corrplot::corrplot(cor(res_mod_cnma_model_matrix))
-        
         #-> 2. VT_x_MSS
         res_mod_cnma_int_VT_x_MSS <- rma.mv(effect_size, V_list_cnma, 
                                             # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
@@ -895,11 +890,6 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
                                             rho=0.60, 
                                             data=CNMA_Data)
         summary(res_mod_cnma_int_VT_x_MSS) 
-        
-        ##-> Review component correlations
-        res_mod_cnma_model_matrix <- model.matrix(res_mod_cnma_int_VT_x_MSS)
-        cor(res_mod_cnma_model_matrix)
-        corrplot::corrplot(cor(res_mod_cnma_model_matrix))
         
         #-> 3. R_x_MSS
         res_mod_cnma_int_R_x_MSS <- rma.mv(effect_size, V_list_cnma, 
@@ -911,11 +901,6 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
                                             data=CNMA_Data)
         summary(res_mod_cnma_int_R_x_MSS) 
         
-        ##-> Review component correlations
-        res_mod_cnma_model_matrix <- model.matrix(res_mod_cnma_int_R_x_MSS)
-        cor(res_mod_cnma_model_matrix)
-        corrplot::corrplot(cor(res_mod_cnma_model_matrix))
-        
         #-> 4. BFS_x_MSS
         res_mod_cnma_int_BFS_x_MSS <- rma.mv(effect_size, V_list_cnma, 
                                             # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
@@ -925,11 +910,6 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
                                             rho=0.60, 
                                             data=CNMA_Data)
         summary(res_mod_cnma_int_BFS_x_MSS) 
-        
-        ##-> Review component correlations
-        res_mod_cnma_model_matrix <- model.matrix(res_mod_cnma_int_BFS_x_MSS)
-        cor(res_mod_cnma_model_matrix)
-        corrplot::corrplot(cor(res_mod_cnma_model_matrix))
         
         #-> 5. FF_x_BFS
         res_mod_cnma_int_FF_x_BFS <- rma.mv(effect_size, V_list_cnma, 
@@ -941,11 +921,6 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
                                             data=CNMA_Data)
         summary(res_mod_cnma_int_FF_x_BFS) 
         
-        ##-> Review component correlations
-        res_mod_cnma_model_matrix <- model.matrix(res_mod_cnma_int_FF_x_BFS)
-        cor(res_mod_cnma_model_matrix)
-        corrplot::corrplot(cor(res_mod_cnma_model_matrix))
-        
         #-> 6. WTS_x_ME
         res_mod_cnma_int_WTS_x_ME <- rma.mv(effect_size, V_list_cnma, 
                                             # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
@@ -955,11 +930,6 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
                                             rho=0.60, 
                                             data=CNMA_Data)
         summary(res_mod_cnma_int_WTS_x_ME) 
-        
-        ##-> Review component correlations
-        res_mod_cnma_model_matrix <- model.matrix(res_mod_cnma_int_WTS_x_ME)
-        cor(res_mod_cnma_model_matrix)
-        corrplot::corrplot(cor(res_mod_cnma_model_matrix))
         
         #-> 7. NL_x_ME
         res_mod_cnma_int_NL_x_ME <- rma.mv(effect_size, V_list_cnma, 
@@ -971,11 +941,6 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
                                             data=CNMA_Data)
         summary(res_mod_cnma_int_NL_x_ME) 
         
-        ##-> Review component correlations
-        res_mod_cnma_model_matrix <- model.matrix(res_mod_cnma_int_NL_x_ME)
-        cor(res_mod_cnma_model_matrix)
-        corrplot::corrplot(cor(res_mod_cnma_model_matrix))
-        
         #-> 8. MSS_x_ME
         res_mod_cnma_int_MSS_x_ME <- rma.mv(effect_size, V_list_cnma, 
                                             # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
@@ -985,11 +950,24 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
                                             rho=0.60, 
                                             data=CNMA_Data)
         summary(res_mod_cnma_int_MSS_x_ME) 
+          
+    #### Investigate correlations and multicollinearity of the interaction CNMA
         
-        ##-> Review component correlations
-        res_mod_cnma_model_matrix <- model.matrix(res_mod_cnma_int_MSS_x_ME)
-        cor(res_mod_cnma_model_matrix)
-        corrplot::corrplot(cor(res_mod_cnma_model_matrix))
+        # Correlation matrices
+        additive_terms <- CNMA_Data %>%  dplyr::select(NL, R, ME, VT, WTS, FF, WXA, MSS, BFS, O)
+        additive_terms <- cor(additive_terms)
+        round(additive_terms, 3)
+        corrplot::corrplot(cor(additive_terms))
+        
+        interaction_terms <- CNMA_Data %>%  dplyr::select(FF_x_MSS, VT_x_MSS, R_x_MSS, BFS_x_MSS, FF_x_BFS, WTS_x_ME, NL_x_ME, MSS_x_ME)
+        cor_interaction_terms <- cor(interaction_terms)
+        round(cor_interaction_terms, 3)
+        corrplot::corrplot(cor(cor_interaction_terms))
+        
+        all_terms <- CNMA_Data %>%  dplyr::select(NL, R, ME, VT, WTS, FF, WXA, MSS, BFS, O, FF_x_MSS, VT_x_MSS, R_x_MSS, BFS_x_MSS, FF_x_BFS, WTS_x_ME, NL_x_ME, MSS_x_ME) 
+        cor_all_terms <- cor(all_terms)
+        round(cor_all_terms, 3)
+        corrplot::corrplot(cor(cor_all_terms))
         
      
   #################################### NO MIRRORED CONTRASTS ####################################
@@ -1086,8 +1064,6 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
     ### Fit NMA model assuming consistency (tau^2_omega=0)
     
       #### NMA with "Other" component included for mirrored contrasts
-      tabyl(NMA_Data$intervention_component_bundle_oth_clean)
-      tabyl(NMA_Data$comparison_component_bundle_clean)
       res_mod_nma <- rma.mv(effect_size, V_list_nma, 
                               mods = ~ FF  + FF.BFS +  FF.MSS + FF.MSS.BFS +  ME.FF.MSS.BFS + ME.VT.WXA + ME.VT.WXA.O + MSS + MSS.O + NL.R + NL.R.FF.BFS + NL.R.ME.VT.WTS.FF.MSS + NL.R.ME.VT.WTS.MSS +
                                         NL.R.VT.FF.WXA.MSS + NL.R.VT.O + NL.R.VT + NL.R.VT.WTS.FF.MSS + NL.R.VT.WTS.FF.MSS.BFS + NL.R.VT.WTS.FF.MSS.BFS.O + NL.R.VT.WTS.FF.MSS.O + NL.R.VT.WTS.MSS +
