@@ -1,7 +1,7 @@
-# This script performs a component network meta-analysis (cNMA) of mathematics education interventions using outcomes in the whole and ration numbers domains. 
+# This script performs an additive and interaction component network meta-analysis (cNMA) of mathematics education interventions using outcomes in the whole and ration numbers domains. 
 
 # Variable for defining outcome domain: intervention_content
-# Disaggregated by domain: Yes
+# Disaggregated by domain: No
 
 # Load required packages
 
