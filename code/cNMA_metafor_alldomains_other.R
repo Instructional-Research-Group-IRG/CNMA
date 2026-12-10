@@ -408,7 +408,7 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
     #Note: Contrast-coded columns for each component were created above.
     
   ## Calculate the variance-covariance matrix for multi-treatment studies
-    V_list_cnma <- vcalc(variance, cluster= study_id, obs= es_id, rho=0.6, grp1=intervention_component_bundle, grp2=comparison_component_bundle, w1=intervention_n, w2=comparison_n, data=CNMA_Data)
+    V_list_cnma <- vcalc(variance, cluster= study_id, obs= es_id, rho=0.6, grp1=intervention_component_bundle_oth, grp2=comparison_component_bundle, w1=intervention_n, w2=comparison_n, data=CNMA_Data)
     V_list_cnma    
     V_list_cnma <- data.frame(V_list_cnma)
     write_csv(V_list_cnma, file = "output/V_list_cnma.csv")
@@ -871,20 +871,19 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
         
       #### CNMA with "Other" component included for mirrored contrasts
         
+        #Note: The CNMA variance-covariance matrix is created in line 411 above just before fitting the additive model. The CNMA variance-covariance matrix remains the same when adding in interaction terms.
+        #     From line 411 above: V_list_cnma <- vcalc(variance, cluster= study_id, obs= es_id, rho=0.6, grp1=intervention_component_bundle_oth, grp2=comparison_component_bundle, w1=intervention_n, w2=comparison_n, data=CNMA_Data)
+        
         #-> 1. FF_x_MSS
         res_mod_cnma_int_FF_x_MSS <- rma.mv(effect_size, V_list_cnma, 
-                               # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
-                               # mods = ~ NL + R + ME + VT + WTS + FF + BR + MR + WXA + MSS + BFS - 1, # Original shortlist of components for inlcudion in CNMA for reference.
-                               mods = ~ NL + R + ME + VT + WTS + FF + WXA + MSS + BFS + O + FF_x_MSS - 1, # BAU is excluded to serve as the reference level for the comparisons.
-                               random = ~ 1 | study_id/contrast_id/es_id,
-                               rho=0.60, 
-                               data=CNMA_Data)
+                                            mods = ~ NL + R + ME + VT + WTS + FF + WXA + MSS + BFS + O + FF_x_MSS - 1, # BAU is excluded to serve as the reference level for the comparisons.
+                                            random = ~ 1 | study_id/contrast_id/es_id,
+                                            rho=0.60, 
+                                            data=CNMA_Data)
         summary(res_mod_cnma_int_FF_x_MSS) 
         
         #-> 2. VT_x_MSS
         res_mod_cnma_int_VT_x_MSS <- rma.mv(effect_size, V_list_cnma, 
-                                            # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
-                                            # mods = ~ NL + R + ME + VT + WTS + FF + BR + MR + WXA + MSS + BFS - 1, # Original shortlist of components for inlcudion in CNMA for reference.
                                             mods = ~ NL + R + ME + VT + WTS + FF + WXA + MSS + BFS + O + VT_x_MSS - 1, # BAU is excluded to serve as the reference level for the comparisons.
                                             random = ~ 1 | study_id/contrast_id/es_id,
                                             rho=0.60, 
@@ -893,8 +892,6 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
         
         #-> 3. R_x_MSS
         res_mod_cnma_int_R_x_MSS <- rma.mv(effect_size, V_list_cnma, 
-                                            # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
-                                            # mods = ~ NL + R + ME + VT + WTS + FF + BR + MR + WXA + MSS + BFS - 1, # Original shortlist of components for inlcudion in CNMA for reference.
                                             mods = ~ NL + R + ME + VT + WTS + FF + WXA + MSS + BFS + O + R_x_MSS - 1, # BAU is excluded to serve as the reference level for the comparisons.
                                             random = ~ 1 | study_id/contrast_id/es_id,
                                             rho=0.60, 
@@ -903,8 +900,6 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
         
         #-> 4. BFS_x_MSS
         res_mod_cnma_int_BFS_x_MSS <- rma.mv(effect_size, V_list_cnma, 
-                                            # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
-                                            # mods = ~ NL + R + ME + VT + WTS + FF + BR + MR + WXA + MSS + BFS - 1, # Original shortlist of components for inlcudion in CNMA for reference.
                                             mods = ~ NL + R + ME + VT + WTS + FF + WXA + MSS + BFS + O + BFS_x_MSS - 1, # BAU is excluded to serve as the reference level for the comparisons.
                                             random = ~ 1 | study_id/contrast_id/es_id,
                                             rho=0.60, 
@@ -913,8 +908,6 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
         
         #-> 5. FF_x_BFS
         res_mod_cnma_int_FF_x_BFS <- rma.mv(effect_size, V_list_cnma, 
-                                            # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
-                                            # mods = ~ NL + R + ME + VT + WTS + FF + BR + MR + WXA + MSS + BFS - 1, # Original shortlist of components for inlcudion in CNMA for reference.
                                             mods = ~ NL + R + ME + VT + WTS + FF + WXA + MSS + BFS + O + FF_x_BFS - 1, # BAU is excluded to serve as the reference level for the comparisons.
                                             random = ~ 1 | study_id/contrast_id/es_id,
                                             rho=0.60, 
@@ -923,8 +916,6 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
         
         #-> 6. WTS_x_ME
         res_mod_cnma_int_WTS_x_ME <- rma.mv(effect_size, V_list_cnma, 
-                                            # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
-                                            # mods = ~ NL + R + ME + VT + WTS + FF + BR + MR + WXA + MSS + BFS - 1, # Original shortlist of components for inlcudion in CNMA for reference.
                                             mods = ~ NL + R + ME + VT + WTS + FF + WXA + MSS + BFS + O + WTS_x_ME - 1, # BAU is excluded to serve as the reference level for the comparisons.
                                             random = ~ 1 | study_id/contrast_id/es_id,
                                             rho=0.60, 
@@ -933,8 +924,6 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
         
         #-> 7. NL_x_ME
         res_mod_cnma_int_NL_x_ME <- rma.mv(effect_size, V_list_cnma, 
-                                            # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
-                                            # mods = ~ NL + R + ME + VT + WTS + FF + BR + MR + WXA + MSS + BFS - 1, # Original shortlist of components for inlcudion in CNMA for reference.
                                             mods = ~ NL + R + ME + VT + WTS + FF + WXA + MSS + BFS + O + NL_x_ME - 1, # BAU is excluded to serve as the reference level for the comparisons.
                                             random = ~ 1 | study_id/contrast_id/es_id,
                                             rho=0.60, 
@@ -943,8 +932,6 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
         
         #-> 8. MSS_x_ME
         res_mod_cnma_int_MSS_x_ME <- rma.mv(effect_size, V_list_cnma, 
-                                            # mods = ~ NL + N + R + RV + ME + VT + WTS + SV + FF + FO + BR + MR + PREXTRA + BX + WXA + WXP + MSS + WPS + WP2 + BFS - 1, # Full list of available contrast-coded components for reference.
-                                            # mods = ~ NL + R + ME + VT + WTS + FF + BR + MR + WXA + MSS + BFS - 1, # Original shortlist of components for inlcudion in CNMA for reference.
                                             mods = ~ NL + R + ME + VT + WTS + FF + WXA + MSS + BFS + O + MSS_x_ME - 1, # BAU is excluded to serve as the reference level for the comparisons.
                                             random = ~ 1 | study_id/contrast_id/es_id,
                                             rho=0.60, 
@@ -1042,7 +1029,7 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
     #-> Note: Need to remove the contrast-coded component columns because some of the interventions are comprised of single components. 
     #         If the contrast-coded component columns are not removed, the contrmat function below will create a duplicate column for any component that is itelf its own "component bundle" 
     #         that will not be equal to the contrast-coded component column of the same name. We don't want to mix these columns up in the NMA moderators below.
-    NMA_Data_temp <- CNMA_Data %>% dplyr::select(-(NL:O))   
+    NMA_Data_temp <- CNMA_Data %>% dplyr::select(-(NL:O),-(FF_TX_x_MSS_TX:MSS_x_ME))   
     
   ## Add contrast matrix to dataset
     NMA_Data <- contrmat(NMA_Data_temp, grp1="intervention_component_bundle_oth_clean", grp2="comparison_component_bundle_clean")
@@ -1052,7 +1039,7 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
     V_list_nma <- vcalc(variance, cluster= study_id, obs= es_id, rho=0.6, grp1=intervention_component_bundle_oth, grp2=comparison_component_bundle, w1=intervention_n, w2=comparison_n, data=NMA_Data)
     V_list_nma   
     V_list_nma <- data.frame(V_list_nma)
-    #write_csv(V_list_nma, 'V_list_nma')
+    write_csv(V_list_nma, file = "output/V_list_nma.csv")
     
     # V_list_nma_nooth <- vcalc(variance, cluster= study_id, obs= es_id, rho=0.6, grp1=intervention_component_bundle, grp2=comparison_component_bundle, w1=intervention_n, w2=comparison_n, data=NMA_Data)
     # V_list_nma_nooth    
@@ -1062,6 +1049,9 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
   ##Run standard NMA with the unique interventions bundles as moderators
     
     ### Fit NMA model assuming consistency (tau^2_omega=0)
+      
+      NMA_Data %>% tabyl(intervention_component_bundle_oth_clean)
+      NMA_Data %>% tabyl(comparison_component_bundle_clean)
     
       #### NMA with "Other" component included for mirrored contrasts
       res_mod_nma <- rma.mv(effect_size, V_list_nma, 
@@ -1077,7 +1067,7 @@ CNMA_Data <- read_sheet("https://docs.google.com/spreadsheets/d/1oCcRHU6OSc64OWV
                               data=NMA_Data)
       summary(res_mod_nma) 
       
-      #### NMA with "Other" component included for mirrored contrasts
+      #### NMA without "Other" component included for mirrored contrasts
       # tabyl(NMA_Data_nooth$intervention_component_bundle_clean)
       # tabyl(NMA_Data_nooth$comparison_component_bundle_clean)
       # res_mod_nma_nooth <- rma.mv(effect_size, V_list_nma_nooth,
